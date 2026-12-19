@@ -65,8 +65,11 @@ Base URL: `http://localhost:3000`. Request/response bodies are JSON.
 | POST | `/auth/register` | `{ email, password, name }` | — |
 | POST | `/auth/login` | `{ email, password }` | — |
 | GET | `/auth/me` | — | `Authorization: Bearer <accessToken>` |
+| GET | `/auth/admin` | — | Bearer, **admin** role only |
 | POST | `/auth/refresh` | `{ refreshToken }` | — |
 | POST | `/auth/logout` | `{ refreshToken }` | — |
+
+Role-based access: the `authenticate` middleware verifies the token and sets `req.user`; `authorize(...roles)` then gates by role (403 `Forbidden` otherwise). `GET /auth/admin` is the example (admin only). Both middlewares are reusable to protect any route.
 
 ```bash
 # login -> accessToken + refreshToken
@@ -141,7 +144,17 @@ npm test          # run once
 npm run test:watch
 ```
 
-Vitest unit tests inject fakes via DI (no DB); supertest integration tests run the app with mock drivers (no DB).
+Vitest unit tests inject fakes via DI (no DB); supertest integration tests run the app with mock drivers (no DB). GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci && npm test` on push/PR to `main`.
+
+## Docker (optional, for the real drivers)
+
+Spin up MySQL, MongoDB and Redis locally:
+
+```bash
+docker compose up -d
+```
+
+Then point the drivers at them in `.env` (e.g. `ORDERS_DRIVER=mysql`, `PRODUCTS_DRIVER=mongo`, `TOKEN_DRIVER=redis`). The `orders` database is created automatically.
 
 ## Project structure
 

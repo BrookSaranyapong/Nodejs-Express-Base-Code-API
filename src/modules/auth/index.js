@@ -2,6 +2,7 @@ const { Router } = require('express');
 const { validate } = require('../../common/validation/validate');
 const createErrorHandler = require('../../common/errors/error-handler');
 const authenticate = require('./middlewares/authenticate.middleware');
+const authorize = require('./middlewares/authorize.middleware');
 const { AUTH_DRIVER, TOKEN_DRIVER } = require('../../configs/drivers');
 const ArgonService = require('../../common/utils/argon');
 const AuthService = require('./services/auth.service');
@@ -43,6 +44,7 @@ router.use((req, res, next) => {
 });
 
 router.get('/me', authenticate, authController.me);
+router.get('/admin', authenticate, authorize('admin'), authController.admin);
 router.post('/register', validate({ body: RegisterSchema }, AUTH_RESPONSE), authController.register);
 router.post('/login', validate({ body: LoginSchema }, AUTH_RESPONSE), authController.login);
 router.post('/refresh', validate({ body: RefreshSchema }, AUTH_RESPONSE), authController.refresh);

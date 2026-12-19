@@ -32,6 +32,10 @@ class AuthController {
     const user = await this.authService.getUserById(req.user.id);
     return this.response.ResponseSuccessWithData(res, user, AUTH_RESPONSE.SUCCESS.ME);
   });
+
+  admin = asyncHandler(async (req, res) => {
+    return this.response.ResponseSuccessWithData(res, { id: req.user.id, role: req.user.role }, AUTH_RESPONSE.SUCCESS.ME);
+  });
 }
 
 module.exports = AuthController;

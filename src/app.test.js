@@ -64,4 +64,19 @@ describe('API integration (all mock drivers, no DB)', () => {
     expect(fetched.status).toBe(200);
     expect(fetched.body.result.data.name).toBe('Cable');
   });
+
+  it('admin route: admin -> 200, user -> 403 (11405), no token -> 401', async () => {
+    const admin = await request(app).post('/auth/login').send({ email: 'admin@example.com', password: 'admin123' });
+    const user = await request(app).post('/auth/login').send({ email: 'user@example.com', password: 'password123' });
+    const adminToken = admin.body.result.data.accessToken;
+    const userToken = user.body.result.data.accessToken;
+
+    expect((await request(app).get('/auth/admin').set('Authorization', `Bearer ${adminToken}`)).status).toBe(200);
+
+    const forbidden = await request(app).get('/auth/admin').set('Authorization', `Bearer ${userToken}`);
+    expect(forbidden.status).toBe(403);
+    expect(forbidden.body.status.code).toBe(11405);
+
+    expect((await request(app).get('/auth/admin')).status).toBe(401);
+  });
 });

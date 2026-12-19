@@ -40,6 +40,12 @@ exports.AUTH_RESPONSE = {
       MESSAGE_TH: 'ไม่ได้รับอนุญาตให้เข้าถึง',
       MESSAGE_EN: 'Unauthorized',
     },
+    FORBIDDEN: {
+      HTTP: HttpStatus.FORBIDDEN,
+      CODE: 11405,
+      MESSAGE_TH: 'สิทธิ์ไม่เพียงพอ',
+      MESSAGE_EN: 'Forbidden',
+    },
     VALIDATION_ERROR: {
       HTTP: HttpStatus.BAD_REQUEST,
       CODE: 11422,
