@@ -1,18 +1,24 @@
-const { redis } = require('../../../configs/redis');
-
 const keyOf = (token) => `refresh:${token}`;
 
 class RefreshTokenRedisRepository {
+  constructor(client) {
+    if (client) {
+      this.client = client;
+    } else {
+      this.client = require('../../../configs/redis').redis;
+    }
+  }
+
   async save(token, userId, ttlSeconds) {
     if (ttlSeconds > 0) {
-      await redis.set(keyOf(token), String(userId), 'EX', ttlSeconds);
+      await this.client.set(keyOf(token), String(userId), 'EX', ttlSeconds);
     } else {
-      await redis.set(keyOf(token), String(userId));
+      await this.client.set(keyOf(token), String(userId));
     }
   }
 
   async find(token) {
-    const userId = await redis.get(keyOf(token));
+    const userId = await this.client.get(keyOf(token));
     if (!userId) {
       return null;
     }
@@ -20,7 +26,7 @@ class RefreshTokenRedisRepository {
   }
 
   async delete(token) {
-    return redis.del(keyOf(token));
+    return this.client.del(keyOf(token));
   }
 }
 

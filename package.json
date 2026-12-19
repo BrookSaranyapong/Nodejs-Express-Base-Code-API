@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "dev": "nodemon src/index"
   },
   "keywords": [],
@@ -27,5 +28,9 @@
     "uuidv4": "^6.2.13",
     "winston": "^3.19.0",
     "zod": "^4.1.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }
