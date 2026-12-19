@@ -9,16 +9,18 @@ const makeRepo = (seed = []) => {
       orders.push(row);
       return row;
     },
-    findAll: async () => orders,
+    findAll: async ({ limit, offset }) => ({ rows: orders.slice(offset, offset + limit), total: orders.length }),
     findById: async (id) => orders.find((order) => order.id === Number(id)),
   };
 };
 
 describe('OrderService', () => {
-  it('create then list', async () => {
+  it('create then list (paged)', async () => {
     const svc = new OrderService(makeRepo());
     await svc.create({ productSku: 'SKU-1', quantity: 2 });
-    expect(await svc.list()).toHaveLength(1);
+    const { rows, total } = await svc.list({ page: 1, limit: 10 });
+    expect(total).toBe(1);
+    expect(rows).toHaveLength(1);
   });
 
   it('getById returns the order or throws NOT_FOUND', async () => {

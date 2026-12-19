@@ -16,8 +16,9 @@ class OrderSequelizeRepository {
     return toOrder(await Order.create(data));
   }
 
-  async findAll() {
-    return (await Order.findAll()).map(toOrder);
+  async findAll({ limit, offset }) {
+    const { rows, count } = await Order.findAndCountAll({ limit, offset });
+    return { rows: rows.map(toOrder), total: count };
   }
 
   async findById(id) {

@@ -13,7 +13,9 @@ class ProductController {
   });
 
   list = asyncHandler(async (req, res) => {
-    return this.response.ResponseSuccessWithData(res, await this.service.list(), PRODUCT_RESPONSE.SUCCESS.OK);
+    const { page, limit } = res.locals.validated.query;
+    const { rows, total } = await this.service.list({ page, limit });
+    return this.response.ResponseSuccessWithDataPaginate(res, rows, { page, limit, total }, PRODUCT_RESPONSE.SUCCESS.OK);
   });
 
   getById = asyncHandler(async (req, res) => {

@@ -13,8 +13,8 @@ class ProductMemoryRepository {
     return row;
   }
 
-  async findAll() {
-    return this.products;
+  async findAll({ limit, offset }) {
+    return { rows: this.products.slice(offset, offset + limit), total: this.products.length };
   }
 
   async findById(id) {

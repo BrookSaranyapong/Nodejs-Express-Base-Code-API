@@ -13,8 +13,8 @@ class OrderMemoryRepository {
     return row;
   }
 
-  async findAll() {
-    return this.orders;
+  async findAll({ limit, offset }) {
+    return { rows: this.orders.slice(offset, offset + limit), total: this.orders.length };
   }
 
   async findById(id) {

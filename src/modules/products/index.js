@@ -1,5 +1,6 @@
 const { Router } = require('express');
 const { validate } = require('../../common/validation/validate');
+const { PaginationQuerySchema } = require('../../common/validation/pagination.query');
 const createErrorHandler = require('../../common/errors/error-handler');
 const { PRODUCTS_DRIVER } = require('../../configs/drivers');
 const ProductService = require('./services/product.service');
@@ -24,7 +25,7 @@ router.use((req, res, next) => {
   next();
 });
 router.post('/', validate({ body: CreateProductSchema }, PRODUCT_RESPONSE), controller.create);
-router.get('/', controller.list);
+router.get('/', validate({ query: PaginationQuerySchema }, PRODUCT_RESPONSE), controller.list);
 router.get('/:id', controller.getById);
 router.use(createErrorHandler(PRODUCT_RESPONSE));
 

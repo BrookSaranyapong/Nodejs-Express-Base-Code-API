@@ -8,8 +8,9 @@ class ProductMongoRepository {
     return toProduct(await Product.create(data));
   }
 
-  async findAll() {
-    return (await Product.find()).map(toProduct);
+  async findAll({ limit, offset }) {
+    const [docs, total] = await Promise.all([Product.find().skip(offset).limit(limit), Product.countDocuments()]);
+    return { rows: docs.map(toProduct), total };
   }
 
   async findById(id) {

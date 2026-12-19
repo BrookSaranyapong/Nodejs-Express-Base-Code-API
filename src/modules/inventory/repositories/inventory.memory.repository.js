@@ -13,8 +13,8 @@ class InventoryMemoryRepository {
     return row;
   }
 
-  async findAll() {
-    return this.items;
+  async findAll({ limit, offset }) {
+    return { rows: this.items.slice(offset, offset + limit), total: this.items.length };
   }
 
   async findById(id) {

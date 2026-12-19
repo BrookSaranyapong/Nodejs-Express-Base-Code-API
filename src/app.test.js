@@ -53,6 +53,11 @@ describe('API integration (all mock drivers, no DB)', () => {
     const list = await request(app).get('/inventory');
     expect(list.status).toBe(200);
     expect(list.body.result.data.length).toBeGreaterThanOrEqual(3);
+    expect(list.body.result.pagination.total).toBeGreaterThanOrEqual(3);
+
+    const paged = await request(app).get('/inventory?page=1&limit=1');
+    expect(paged.body.result.data).toHaveLength(1);
+    expect(paged.body.result.pagination).toMatchObject({ page: 1, limit: 1 });
   });
 
   it('products create + get by id', async () => {

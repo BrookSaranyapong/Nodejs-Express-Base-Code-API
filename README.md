@@ -100,8 +100,18 @@ Each exposes the same CRUD subset:
 
 ```bash
 curl -X POST localhost:3000/products -H 'Content-Type: application/json' -d '{"name":"Desk","price":120}'
-curl localhost:3000/products
+curl 'localhost:3000/products?page=1&limit=20'
 curl localhost:3000/products/<id>
+```
+
+**Pagination:** list endpoints accept `?page=` and `?limit=` (defaults `page=1`, `limit=20`, max `100`; invalid values → 400). The response `result` carries the page in `data` plus `pagination: { page, limit, total, totalPages }`:
+
+```json
+{
+  "status": { "code": 14000, "message": { "TH": "สำเร็จ", "EN": "Success" } },
+  "result": { "data": [], "pagination": { "page": 1, "limit": 20, "total": 5, "totalPages": 1 } },
+  "service": "INVENTORY-SERVICE"
+}
 ```
 
 ## Response format

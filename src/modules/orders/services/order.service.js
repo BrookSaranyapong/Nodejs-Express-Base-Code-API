@@ -12,8 +12,9 @@ class OrderService {
     return this.repo.create(data);
   }
 
-  list() {
-    return this.repo.findAll();
+  list({ page, limit }) {
+    const offset = (page - 1) * limit;
+    return this.repo.findAll({ limit, offset });
   }
 
   async getById(id) {

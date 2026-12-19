@@ -8,8 +8,9 @@ class InventorySequelizeRepository {
     return toInventory(await Inventory.create(data));
   }
 
-  async findAll() {
-    return (await Inventory.findAll()).map(toInventory);
+  async findAll({ limit, offset }) {
+    const { rows, count } = await Inventory.findAndCountAll({ limit, offset });
+    return { rows: rows.map(toInventory), total: count };
   }
 
   async findById(id) {

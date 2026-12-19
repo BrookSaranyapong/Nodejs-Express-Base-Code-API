@@ -1,5 +1,6 @@
 const { Router } = require('express');
 const { validate } = require('../../common/validation/validate');
+const { PaginationQuerySchema } = require('../../common/validation/pagination.query');
 const createErrorHandler = require('../../common/errors/error-handler');
 const { INVENTORY_DRIVER } = require('../../configs/drivers');
 const InventoryService = require('./services/inventory.service');
@@ -24,7 +25,7 @@ router.use((req, res, next) => {
   next();
 });
 router.post('/', validate({ body: CreateInventorySchema }, INVENTORY_RESPONSE), controller.create);
-router.get('/', controller.list);
+router.get('/', validate({ query: PaginationQuerySchema }, INVENTORY_RESPONSE), controller.list);
 router.get('/:id', controller.getById);
 router.use(createErrorHandler(INVENTORY_RESPONSE));
 
