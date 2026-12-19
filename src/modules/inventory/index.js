@@ -11,7 +11,11 @@ const makeRepo = {
   sqlite: () => new (require('./repositories/inventory.sequelize.repository'))(),
   mock: () => new (require('./repositories/inventory.memory.repository'))(),
 };
-const repo = (makeRepo[INVENTORY_DRIVER] ?? makeRepo.sqlite)();
+let buildRepo = makeRepo[INVENTORY_DRIVER];
+if (!buildRepo) {
+  buildRepo = makeRepo.sqlite;
+}
+const repo = buildRepo();
 const controller = new InventoryController(new InventoryService(repo));
 
 const router = Router();

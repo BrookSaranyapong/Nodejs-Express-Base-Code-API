@@ -1,31 +1,40 @@
 const { AsyncLocalStorage } = require('node:async_hooks');
 
-// Per-request store carried implicitly through async calls, so logging / tracing
-// can read the current requestId/userId without threading them as parameters.
 const als = new AsyncLocalStorage();
 
-// Run `fn` with a fresh store bound to the current async context.
 function run(store, fn) {
   return als.run(store, fn);
 }
 
-// Safe outside an HTTP request (server boot, cron job, unit test): returns null
-// instead of throwing.
 function getStore() {
-  return als.getStore() ?? null;
+  const store = als.getStore();
+  if (!store) {
+    return null;
+  }
+  return store;
 }
 
 function getRequestId() {
-  return getStore()?.requestId ?? null;
+  const store = getStore();
+  if (!store) {
+    return null;
+  }
+  return store.requestId;
 }
 
 function getUserId() {
-  return getStore()?.userId ?? null;
+  const store = getStore();
+  if (!store) {
+    return null;
+  }
+  return store.userId;
 }
 
 function setUserId(userId) {
   const store = als.getStore();
-  if (store) store.userId = userId;
+  if (store) {
+    store.userId = userId;
+  }
 }
 
 module.exports = { als, run, getStore, getRequestId, getUserId, setUserId };

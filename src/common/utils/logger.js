@@ -1,10 +1,7 @@
 const winston = require('winston');
 const { getRequestId, getUserId } = require('./request-context');
+const { env } = require('./env');
 
-// Structured logger (single shared instance), using winston. Pretty/colorized
-// in dev, JSON in production; level via LOG_LEVEL. The requestId/userId from the
-// current request context (AsyncLocalStorage) are attached to every line
-// automatically — safely omitted when logging outside a request (boot/cron/test).
 const isProd = process.env.NODE_ENV === 'production';
 
 const injectContext = winston.format((info) => {
@@ -35,7 +32,7 @@ const prodFormat = winston.format.combine(
 );
 
 const logger = winston.createLogger({
-  level: process.env.LOG_LEVEL ?? (isProd ? 'info' : 'debug'),
+  level: env('LOG_LEVEL', isProd ? 'info' : 'debug'),
   format: isProd ? prodFormat : devFormat,
   transports: [new winston.transports.Console()],
 });

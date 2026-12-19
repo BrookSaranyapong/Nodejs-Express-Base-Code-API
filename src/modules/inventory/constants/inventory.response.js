@@ -1,6 +1,5 @@
 const { HttpStatus } = require('../../../common/constants/http-status');
 
-// Inventory response catalog — prefix 14xxx. This service owns all its codes.
 exports.INVENTORY_RESPONSE = {
   SUCCESS: {
     CREATED: { HTTP: HttpStatus.CREATED, CODE: 14001, MESSAGE_TH: 'เพิ่มสินค้าคงคลังสำเร็จ', MESSAGE_EN: 'Inventory item created' },

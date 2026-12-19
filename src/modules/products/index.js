@@ -11,7 +11,11 @@ const makeRepo = {
   mongo: () => new (require('./repositories/product.mongo.repository'))(),
   mock: () => new (require('./repositories/product.memory.repository'))(),
 };
-const repo = (makeRepo[PRODUCTS_DRIVER] ?? makeRepo.mongo)();
+let buildRepo = makeRepo[PRODUCTS_DRIVER];
+if (!buildRepo) {
+  buildRepo = makeRepo.mongo;
+}
+const repo = buildRepo();
 const controller = new ProductController(new ProductService(repo));
 
 const router = Router();

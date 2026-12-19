@@ -1,5 +1,3 @@
-// Built from a response-catalog entry ({ HTTP, CODE, MESSAGE_TH, MESSAGE_EN })
-// owned by a specific service — there is no shared/common catalog.
 module.exports = class ApplicationError extends Error {
   constructor(error, detail) {
     super(error.MESSAGE_EN);

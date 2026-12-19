@@ -1,8 +1,6 @@
 const { User, RefreshToken } = require('../models');
 
-// Pure data access — no business logic. Exported as a class so the composition
-// root constructs it and injects it into the service (and tests can swap it).
-class AuthRepository {
+class AuthSequelizeRepository {
   findUserByEmail(email) {
     return User.findOne({ where: { email } });
   }
@@ -23,10 +21,9 @@ class AuthRepository {
     return RefreshToken.findOne({ where: { token } });
   }
 
-  // Returns the number of rows removed (0 when the token was not found).
   deleteRefreshToken(token) {
     return RefreshToken.destroy({ where: { token } });
   }
 }
 
-module.exports = AuthRepository;
+module.exports = AuthSequelizeRepository;

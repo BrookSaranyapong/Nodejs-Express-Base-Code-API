@@ -1,6 +1,3 @@
-// Mock repository: no DB connection. Seeds JSON fixtures in the constructor so
-// tests and local dev have data immediately. Same method contract as the
-// Sequelize repository, so the composition root can swap one for the other.
 class InventoryMemoryRepository {
   constructor() {
     this.items = [
@@ -21,7 +18,7 @@ class InventoryMemoryRepository {
   }
 
   async findById(id) {
-    return this.items.find((item) => item.id === Number(id)) ?? null;
+    return this.items.find((item) => item.id === Number(id));
   }
 }
 

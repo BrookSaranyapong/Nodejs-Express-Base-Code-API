@@ -11,7 +11,11 @@ const makeRepo = {
   mysql: () => new (require('./repositories/order.sequelize.repository'))(),
   mock: () => new (require('./repositories/order.memory.repository'))(),
 };
-const repo = (makeRepo[ORDERS_DRIVER] ?? makeRepo.mock)();
+let buildRepo = makeRepo[ORDERS_DRIVER];
+if (!buildRepo) {
+  buildRepo = makeRepo.mock;
+}
+const repo = buildRepo();
 const controller = new OrderController(new OrderService(repo));
 
 const router = Router();

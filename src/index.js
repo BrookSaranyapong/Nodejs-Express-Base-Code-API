@@ -29,17 +29,9 @@ app.get('/', (req, res) => {
   res.send('hello api ');
 });
 
-// Error handling is per-module: each module's router mounts its own
-// createErrorHandler(MODULE_RESPONSE) so errors get that service's codes.
-
-// Connect only the data stores that are actually in use (based on each module's
-// driver). A failed optional connection is logged but does not stop the app —
-// modules on 'mock' need no connection at all.
-// Connect only the data stores actually in use (modules on 'mock' need none).
-// A failed optional connection is logged but does not stop the app from booting.
 (async () => {
   try {
-    await syncDB(); // SQLite: auth + inventory
+    await syncDB();
     logger.info('SQLite connected');
   } catch (err) {
     logger.error('SQLite connection failed', { stack: err.stack });

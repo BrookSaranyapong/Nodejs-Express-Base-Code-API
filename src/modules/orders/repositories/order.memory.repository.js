@@ -1,5 +1,3 @@
-// Mock repository: no DB connection, seeded JSON fixtures. Same contract as the
-// Sequelize repository.
 class OrderMemoryRepository {
   constructor() {
     this.orders = [
@@ -20,7 +18,7 @@ class OrderMemoryRepository {
   }
 
   async findById(id) {
-    return this.orders.find((order) => order.id === Number(id)) ?? null;
+    return this.orders.find((order) => order.id === Number(id));
   }
 }
 

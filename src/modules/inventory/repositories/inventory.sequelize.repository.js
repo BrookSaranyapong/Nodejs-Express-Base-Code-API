@@ -1,7 +1,5 @@
 const { Inventory } = require('../models');
 
-// Normalize rows to a plain, store-agnostic shape so every adapter returns the
-// same thing and the service never sees DB-specific fields.
 const toInventory = (row) =>
   row ? { id: row.id, sku: row.sku, quantity: row.quantity, location: row.location } : null;
 

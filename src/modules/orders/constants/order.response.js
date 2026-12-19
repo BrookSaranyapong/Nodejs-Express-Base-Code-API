@@ -1,6 +1,5 @@
 const { HttpStatus } = require('../../../common/constants/http-status');
 
-// Orders response catalog — prefix 13xxx. This service owns all its codes.
 exports.ORDER_RESPONSE = {
   SUCCESS: {
     CREATED: { HTTP: HttpStatus.CREATED, CODE: 13001, MESSAGE_TH: 'สร้างคำสั่งซื้อสำเร็จ', MESSAGE_EN: 'Order created' },

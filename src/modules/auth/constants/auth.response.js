@@ -1,9 +1,5 @@
 const { HttpStatus } = require('../../../common/constants/http-status');
 
-// Auth response catalog (bank-style). This service owns ALL of its codes —
-// success, domain errors, and even validation/internal — under the 11xxx
-// prefix. There is no shared/common catalog. HTTP status stays separate from
-// the business CODE.
 exports.AUTH_RESPONSE = {
   SUCCESS: {
     LOGIN: { HTTP: HttpStatus.OK, CODE: 11000, MESSAGE_TH: 'เข้าสู่ระบบสำเร็จ', MESSAGE_EN: 'Login successful' },
@@ -36,6 +32,12 @@ exports.AUTH_RESPONSE = {
       CODE: 11404,
       MESSAGE_TH: 'ไม่พบผู้ใช้',
       MESSAGE_EN: 'User not found',
+    },
+    UNAUTHORIZED: {
+      HTTP: HttpStatus.UNAUTHORIZED,
+      CODE: 11403,
+      MESSAGE_TH: 'ไม่ได้รับอนุญาตให้เข้าถึง',
+      MESSAGE_EN: 'Unauthorized',
     },
     VALIDATION_ERROR: {
       HTTP: HttpStatus.BAD_REQUEST,

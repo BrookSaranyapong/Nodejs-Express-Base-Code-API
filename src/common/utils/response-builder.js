@@ -1,21 +1,28 @@
 const { CONFIG } = require('../constants/config');
 
-// Formats the response envelope. Every success message is supplied by the
-// caller (each service passes its own code from its catalog) — there is no
-// shared default. ErrorBuilder expects an ApplicationError; module error
-// handlers wrap anything else into one before calling it.
 class ResponseBuilder {
   constructor() {
     this.appName = CONFIG.APP_NAME;
   }
 
-  ResponseSuccess(res, message, appName = this.appName) {
+  serviceName(res) {
+    const base = res.req.baseUrl;
+    if (!base) {
+      return this.appName.toUpperCase();
+    }
+    if (base.startsWith('/')) {
+      return base.slice(1).toUpperCase();
+    }
+    return base.toUpperCase();
+  }
+
+  ResponseSuccess(res, message) {
     return res.status(message.HTTP).send({
       status: {
         code: message.CODE,
         message: { TH: message.MESSAGE_TH, EN: message.MESSAGE_EN },
       },
-      service: appName,
+      service: this.serviceName(res),
     });
   }
 
@@ -26,7 +33,7 @@ class ResponseBuilder {
         message: { TH: message.MESSAGE_TH, EN: message.MESSAGE_EN },
       },
       result: { data },
-      service: this.appName,
+      service: this.serviceName(res),
     });
   }
 
@@ -38,16 +45,20 @@ class ResponseBuilder {
       },
       result: data,
       pagination,
-      service: this.appName,
+      service: this.serviceName(res),
     });
   }
 
   ErrorBuilder(res, err) {
+    let errors = err.detail;
+    if (err.detail && err.detail.errors) {
+      errors = err.detail.errors;
+    }
     return res.status(err.http).send({
       status: {
         code: err.code,
         message: { TH: err.message_th, EN: err.message_en },
-        errors: err.detail?.errors ?? err.detail,
+        errors,
       },
     });
   }

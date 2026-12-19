@@ -1,18 +1,12 @@
 const { Sequelize } = require('sequelize');
+const { env } = require('../common/utils/env');
 
-// Dedicated MySQL connection (used by the Orders module). Constructing the
-// instance does not connect — connection happens in syncMySQL().
-const mysql = new Sequelize(
-  process.env.MYSQL_DATABASE ?? 'orders',
-  process.env.MYSQL_USER ?? 'root',
-  process.env.MYSQL_PASSWORD ?? '',
-  {
-    host: process.env.MYSQL_HOST ?? 'localhost',
-    port: Number(process.env.MYSQL_PORT ?? 3306),
-    dialect: 'mysql',
-    logging: false,
-  }
-);
+const mysql = new Sequelize(env('MYSQL_DATABASE', 'orders'), env('MYSQL_USER', 'root'), env('MYSQL_PASSWORD', ''), {
+  host: env('MYSQL_HOST', 'localhost'),
+  port: Number(env('MYSQL_PORT', 3306)),
+  dialect: 'mysql',
+  logging: false,
+});
 
 async function syncMySQL() {
   await mysql.authenticate();

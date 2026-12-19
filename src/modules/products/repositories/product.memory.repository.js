@@ -1,5 +1,3 @@
-// Mock repository: no DB connection, seeded JSON fixtures. Same contract as the
-// Mongo repository.
 class ProductMemoryRepository {
   constructor() {
     this.products = [
@@ -20,7 +18,7 @@ class ProductMemoryRepository {
   }
 
   async findById(id) {
-    return this.products.find((product) => product.id === String(id)) ?? null;
+    return this.products.find((product) => product.id === String(id));
   }
 }
 
