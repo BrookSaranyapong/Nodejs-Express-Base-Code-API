@@ -5,5 +5,5 @@ exports.CONFIG = {
   REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
   ACCESS_TTL: process.env.ACCESS_TOKEN_TTL,
   REFRESH_TTL: process.env.JWT_REFRESH_TTL,
-  PORT: process.env.PORT,
+  PORT: process.env.PORT ?? 3000,
 };

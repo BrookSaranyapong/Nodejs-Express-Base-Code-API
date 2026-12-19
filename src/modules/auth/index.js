@@ -1,45 +1,39 @@
 const { Router } = require('express');
-const { validate, validateAll } = require('../../common/middlewares/validate');
-const { me, register, login, refresh, logout } = require('./controllers/auth.controller');
-// const { RegisterSchema } = require('./validations/register.validation');
+const { validate } = require('../../common/validation/validate');
+const createErrorHandler = require('../../common/errors/error-handler');
+const ArgonService = require('../../common/utils/argon');
+const AuthRepository = require('./repositories/auth.repository');
+const AuthService = require('./services/auth.service');
+const AuthController = require('./controllers/auth.controller');
+const { AUTH_RESPONSE } = require('./constants/auth.response');
+const { RegisterSchema } = require('./validations/register.validation');
 const { LoginSchema } = require('./validations/login.validation');
+const { RefreshSchema } = require('./validations/refresh.validation');
 const { PaginationQuerySchema } = require('./validations/pagination.validation');
 const { UserIdParamsSchema } = require('./validations/userParams.validation');
 
+// Composition root: assemble concrete dependencies and wire the module's own
+// error handler (built from this service's response catalog).
+const authController = new AuthController(new AuthService(new AuthRepository(), new ArgonService()));
+
 const router = Router();
 
-// GET /auth/me
-router.get('/me', me);
+router.get('/me', authController.me);
+router.post('/register', validate({ body: RegisterSchema }, AUTH_RESPONSE), authController.register);
+router.post('/login', validate({ body: LoginSchema }, AUTH_RESPONSE), authController.login);
+router.post('/refresh', validate({ body: RefreshSchema }, AUTH_RESPONSE), authController.refresh);
+router.post('/logout', validate({ body: RefreshSchema }, AUTH_RESPONSE), authController.logout);
 
-// POST /auth/register
-router.post(
-  '/register',
-  // validate(RegisterSchema), // default = body
-  register
+router.get(
+  '/users/:id',
+  validate({ params: UserIdParamsSchema, query: PaginationQuerySchema }, AUTH_RESPONSE),
+  (req, res) => {
+    const { id } = res.locals.validated.params;
+    const { page, limit } = res.locals.validated.query;
+    res.send({ id, page, limit });
+  }
 );
 
-// POST /auth/login
-router.post('/login',
-   validate(LoginSchema), 
-   login);
-
-// POST /auth/refresh
-router.post('/refresh', refresh);
-
-// POST /auth/logout
-router.post('/logout', logout);
-
-// GET /auth/users/:id (ถ้ามี controller)
-// router.get(
-//   '/users/:id',
-//   validateAll({ params: UserIdParamsSchema, query: PaginationQuerySchema }),
-//   getUserById // ต้องมี handler ตรงนี้
-// );
-
-router.get('/users/:id', validateAll({ params: UserIdParamsSchema, query: PaginationQuerySchema }), (req, res) => {
-  const { id } = req.params;
-  const { page, limit } = req.query;
-  res.send({ id, page, limit });
-});
+router.use(createErrorHandler(AUTH_RESPONSE));
 
 module.exports = router;

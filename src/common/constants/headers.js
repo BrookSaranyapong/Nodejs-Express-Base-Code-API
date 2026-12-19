@@ -1,3 +1,0 @@
-exports.headers = {
-  AUTHORIZATION: 'authorization',
-};

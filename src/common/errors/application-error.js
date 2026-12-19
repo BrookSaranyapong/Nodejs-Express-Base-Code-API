@@ -1,10 +1,8 @@
-const { ERROR_MESSAGE } = require('../constants/responses/error-message');
-
-const { INTERNAL_SERVER_500: errors } = ERROR_MESSAGE;
-
+// Built from a response-catalog entry ({ HTTP, CODE, MESSAGE_TH, MESSAGE_EN })
+// owned by a specific service — there is no shared/common catalog.
 module.exports = class ApplicationError extends Error {
-  constructor(error = errors, detail) {
-    super(error.MESSAGE_EN, error.MESSAGE_TH);
+  constructor(error, detail) {
+    super(error.MESSAGE_EN);
     this.http = error.HTTP;
     this.code = error.CODE;
     this.message_th = error.MESSAGE_TH;

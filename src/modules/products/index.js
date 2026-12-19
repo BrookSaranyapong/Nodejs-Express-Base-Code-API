@@ -1,7 +1,23 @@
 const { Router } = require('express');
+const { validate } = require('../../common/validation/validate');
+const createErrorHandler = require('../../common/errors/error-handler');
+const { PRODUCTS_DRIVER } = require('../../configs/drivers');
+const ProductService = require('./services/product.service');
+const ProductController = require('./controllers/product.controller');
+const { CreateProductSchema } = require('./validations/product.validation');
+const { PRODUCT_RESPONSE } = require('./constants/product.response');
+
+const makeRepo = {
+  mongo: () => new (require('./repositories/product.mongo.repository'))(),
+  mock: () => new (require('./repositories/product.memory.repository'))(),
+};
+const repo = (makeRepo[PRODUCTS_DRIVER] ?? makeRepo.mongo)();
+const controller = new ProductController(new ProductService(repo));
 
 const router = Router();
-
-router.get('/');
+router.post('/', validate({ body: CreateProductSchema }, PRODUCT_RESPONSE), controller.create);
+router.get('/', controller.list);
+router.get('/:id', controller.getById);
+router.use(createErrorHandler(PRODUCT_RESPONSE));
 
 module.exports = router;

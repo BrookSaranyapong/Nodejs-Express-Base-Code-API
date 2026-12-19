@@ -1,155 +1,77 @@
 const ApplicationError = require('../../../common/errors/application-error');
-const { ERROR_MESSAGE } = require('../../../common/constants/responses/error-message');
+const { AUTH_RESPONSE } = require('../constants/auth.response');
 
+// Never leak passwordHash out of the service.
+const toPublicUser = (user) => ({ id: user.id, email: user.email, name: user.name, role: user.role });
+
+// Business logic lives here. Its collaborators (repository, password hasher)
+// are injected, so unit tests can pass fakes with no DB or real hashing.
 class AuthService {
-  constructor() {
-    this.users = [
-      {
-        id: 1,
-        email: 'user@example.com',
-        password: 'password123', // ในความเป็นจริงต้อง hash
-        name: 'John Doe',
-        role: 'user',
-      },
-      {
-        id: 2,
-        email: 'admin@example.com',
-        password: 'admin123',
-        name: 'Admin User',
-        role: 'admin',
-      },
-    ];
-
-    // Mock refresh tokens storage
-    this.refreshTokens = new Map();
+  constructor(repo, hasher) {
+    this.repo = repo;
+    this.hasher = hasher;
   }
 
-  async register(data) {
-    const { email, password, name } = data;
-
-    // ตรวจสอบว่า email ซ้ำไหม
-    const existingUser = this.users.find((u) => u.email === email);
-    if (existingUser) {
-      throw new ApplicationError(ERROR_MESSAGE.BAD_REQUEST_400, {
-        errors: { email: ERROR_MESSAGE.EMAIL_TAKEN_400.MESSAGE_EN },
-      });
+  async register({ email, password, name }) {
+    if (await this.repo.findUserByEmail(email)) {
+      throw new ApplicationError(AUTH_RESPONSE.ERROR.EMAIL_TAKEN);
     }
 
-    // สร้าง user ใหม่
-    const newUser = {
-      id: this.users.length + 1,
-      email,
-      password, // ในความเป็นจริงต้อง hash ด้วย bcrypt
-      name,
-      role: 'user',
-      createdAt: new Date(),
-    };
-
-    this.users.push(newUser);
-
-    // ส่งกลับโดยไม่มี password
-    const { password: _, ...userWithoutPassword } = newUser;
-    return userWithoutPassword;
+    const passwordHash = await this.hasher.hashPassword(password);
+    const user = await this.repo.createUser({ email, passwordHash, name });
+    return toPublicUser(user);
   }
 
-  async login(data) {
-    const { email, password } = data;
+  async login({ email, password }) {
+    const user = await this.repo.findUserByEmail(email);
+    if (!user || !(await this.hasher.verifyPassword(password, user.passwordHash))) {
+      throw new ApplicationError(AUTH_RESPONSE.ERROR.INVALID_CREDENTIALS);
+    }
 
-    // หา user จาก email
-    const user = this.users.find((u) => u.email === email);
+    return { user: toPublicUser(user), ...(await this.#issueTokens(user.id)) };
+  }
+
+  async refresh({ refreshToken }) {
+    const stored = await this.repo.findRefreshToken(refreshToken);
+    if (!stored) {
+      throw new ApplicationError(AUTH_RESPONSE.ERROR.INVALID_REFRESH_TOKEN);
+    }
+
+    const user = await this.repo.findUserById(stored.userId);
     if (!user) {
-      throw new ApplicationError(ERROR_MESSAGE.UNAUTHORIZED_401, {
-        errors: { email: 'Invalid email or password' },
-      });
+      throw new ApplicationError(AUTH_RESPONSE.ERROR.USER_NOT_FOUND);
     }
 
-    // ตรวจสอบ password (ในความเป็นจริงต้องใช้ bcrypt.compare)
-    if (user.password !== password) {
-      throw new ApplicationError(ERROR_MESSAGE.UNAUTHORIZED_401, {
-        errors: { password: 'Invalid email or password' },
-      });
-    }
-
-    // Mock tokens
-    const accessToken = `mock_access_token_${user.id}_${Date.now()}`;
-    const refreshToken = `mock_refresh_token_${user.id}_${Date.now()}`;
-
-    // เก็บ refresh token
-    this.refreshTokens.set(refreshToken, {
-      userId: user.id,
-      createdAt: new Date(),
-    });
-
-    // ส่งกลับ user และ tokens
-    const { password: _, ...userWithoutPassword } = user;
-    return {
-      user: userWithoutPassword,
-      accessToken,
-      refreshToken,
-    };
+    await this.repo.deleteRefreshToken(refreshToken);
+    return this.#issueTokens(user.id);
   }
 
-  async refresh(data) {
-    const { refreshToken } = data;
-
-    // ตรวจสอบว่า refresh token มีอยู่ไหม
-    const tokenData = this.refreshTokens.get(refreshToken);
-    if (!tokenData) {
-      throw new ApplicationError(ERROR_MESSAGE.UNAUTHORIZED_401, {
-        errors: { token: 'Invalid refresh token' },
-      });
-    }
-
-    // หา user
-    const user = this.users.find((u) => u.id === tokenData.userId);
-    if (!user) {
-      throw new ApplicationError(ERROR_MESSAGE.NOT_FOUND_404, {
-        errors: { user: 'User not found' },
-      });
-    }
-
-    // สร้าง tokens ใหม่
-    const newAccessToken = `mock_access_token_${user.id}_${Date.now()}`;
-    const newRefreshToken = `mock_refresh_token_${user.id}_${Date.now()}`;
-
-    // ลบ refresh token เก่า และเพิ่มใหม่
-    this.refreshTokens.delete(refreshToken);
-    this.refreshTokens.set(newRefreshToken, {
-      userId: user.id,
-      createdAt: new Date(),
-    });
-
-    return {
-      accessToken: newAccessToken,
-      refreshToken: newRefreshToken,
-    };
-  }
-
-  async logout(data) {
-    const { refreshToken } = data;
-
-    // ลบ refresh token
-    const deleted = this.refreshTokens.delete(refreshToken);
-    if (!deleted) {
-      throw new ApplicationError(ERROR_MESSAGE.BAD_REQUEST_400, {
-        errors: { token: 'Invalid refresh token' },
-      });
+  async logout({ refreshToken }) {
+    const removed = await this.repo.deleteRefreshToken(refreshToken);
+    if (!removed) {
+      throw new ApplicationError(AUTH_RESPONSE.ERROR.INVALID_REFRESH_TOKEN);
     }
 
     return { success: true };
   }
 
-  async getUserById(userId) {
-    const user = this.users.find((u) => u.id === userId);
+  async getUserById(id) {
+    const user = await this.repo.findUserById(id);
     if (!user) {
-      throw new ApplicationError(ERROR_MESSAGE.NOT_FOUND_404, {
-        errors: { user: 'User not found' },
-      });
+      throw new ApplicationError(AUTH_RESPONSE.ERROR.USER_NOT_FOUND);
     }
 
-    const { password: _, ...userWithoutPassword } = user;
-    return userWithoutPassword;
+    return toPublicUser(user);
+  }
+
+  // Mock token issuance — the refresh token is persisted, the access token is
+  // still a placeholder string. Replace with real JWT signing as a later step.
+  async #issueTokens(userId) {
+    const accessToken = `mock_access_token_${userId}_${Date.now()}`;
+    const refreshToken = `mock_refresh_token_${userId}_${Date.now()}`;
+    await this.repo.saveRefreshToken(refreshToken, userId);
+    return { accessToken, refreshToken };
   }
 }
 
-module.exports = new AuthService();
+module.exports = AuthService;

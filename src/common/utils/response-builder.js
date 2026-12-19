@@ -1,51 +1,40 @@
 const { CONFIG } = require('../constants/config');
-const { ERROR_MESSAGE } = require('../constants/responses/error-message');
-const { MESSAGE } = require('../constants/responses/success-message');
-const ApplicationError = require('../errors/application-error');
-const { _getSafeObject } = require('./safe-object');
 
+// Formats the response envelope. Every success message is supplied by the
+// caller (each service passes its own code from its catalog) — there is no
+// shared default. ErrorBuilder expects an ApplicationError; module error
+// handlers wrap anything else into one before calling it.
 class ResponseBuilder {
   constructor() {
-    this.successMessage = MESSAGE.SUCCESS_RESPONSE_200;
     this.appName = CONFIG.APP_NAME;
-    this.internalError = ERROR_MESSAGE.INTERNAL_SERVER_500;
   }
 
-  ResponseSuccess(res, successMessage = this.successMessage, appName = this.appName) {
-    return res.status(this.successMessage.HTTP).send({
+  ResponseSuccess(res, message, appName = this.appName) {
+    return res.status(message.HTTP).send({
       status: {
-        code: successMessage.CODE,
-        message: {
-          TH: successMessage.MESSAGE_TH,
-          EN: successMessage.MESSAGE_EN,
-        },
+        code: message.CODE,
+        message: { TH: message.MESSAGE_TH, EN: message.MESSAGE_EN },
       },
       service: appName,
     });
   }
 
-  ResponseSuccessWithData(res, data) {
-    return res.status(this.successMessage.HTTP).send({
+  ResponseSuccessWithData(res, data, message) {
+    return res.status(message.HTTP).send({
       status: {
-        code: this.successMessage.CODE,
-        message: {
-          TH: this.successMessage.MESSAGE_TH,
-          EN: this.successMessage.MESSAGE_EN,
-        },
+        code: message.CODE,
+        message: { TH: message.MESSAGE_TH, EN: message.MESSAGE_EN },
       },
       result: { data },
       service: this.appName,
     });
   }
 
-  ResponseSuccessWithDataPaginate(res, data, pagination = { page: 1, limit: 10 }) {
-    return res.status(this.successMessage.HTTP).send({
+  ResponseSuccessWithDataPaginate(res, data, message, pagination = { page: 1, limit: 10 }) {
+    return res.status(message.HTTP).send({
       status: {
-        code: this.successMessage.CODE,
-        message: {
-          TH: this.successMessage.MESSAGE_TH,
-          EN: this.successMessage.MESSAGE_EN,
-        },
+        code: message.CODE,
+        message: { TH: message.MESSAGE_TH, EN: message.MESSAGE_EN },
       },
       result: data,
       pagination,
@@ -54,27 +43,11 @@ class ResponseBuilder {
   }
 
   ErrorBuilder(res, err) {
-    if (err instanceof ApplicationError) {
-      return res.status(err.http).send({
-        status: {
-          code: err.code,
-          message: {
-            TH: err.message_th,
-            EN: err.message_en,
-          },
-          errors: _getSafeObject(() => err.detail.errors, err.detail),
-        },
-      });
-    }
-
-    return res.status(this.internalError.HTTP).send({
+    return res.status(err.http).send({
       status: {
-        code: this.internalError.CODE,
-        message: {
-          TH: this.internalError.MESSAGE_TH,
-          EN: this.internalError.MESSAGE_EN,
-        },
-        errors: err,
+        code: err.code,
+        message: { TH: err.message_th, EN: err.message_en },
+        errors: err.detail?.errors ?? err.detail,
       },
     });
   }

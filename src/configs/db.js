@@ -8,13 +8,8 @@ const sequelize = new Sequelize({
 });
 
 async function syncDB() {
-  try {
-    await sequelize.authenticate();
-    await sequelize.sync();
-    console.log('Database Connection successfully.');
-  } catch (error) {
-    console.error('Unable to connect to the database:', error);
-  }
+  await sequelize.authenticate();
+  await sequelize.sync();
 }
 
 module.exports = { sequelize, syncDB };

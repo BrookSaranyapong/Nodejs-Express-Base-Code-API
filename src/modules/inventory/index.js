@@ -1,7 +1,23 @@
 const { Router } = require('express');
+const { validate } = require('../../common/validation/validate');
+const createErrorHandler = require('../../common/errors/error-handler');
+const { INVENTORY_DRIVER } = require('../../configs/drivers');
+const InventoryService = require('./services/inventory.service');
+const InventoryController = require('./controllers/inventory.controller');
+const { CreateInventorySchema } = require('./validations/inventory.validation');
+const { INVENTORY_RESPONSE } = require('./constants/inventory.response');
+
+const makeRepo = {
+  sqlite: () => new (require('./repositories/inventory.sequelize.repository'))(),
+  mock: () => new (require('./repositories/inventory.memory.repository'))(),
+};
+const repo = (makeRepo[INVENTORY_DRIVER] ?? makeRepo.sqlite)();
+const controller = new InventoryController(new InventoryService(repo));
 
 const router = Router();
-
-router.get('/');
+router.post('/', validate({ body: CreateInventorySchema }, INVENTORY_RESPONSE), controller.create);
+router.get('/', controller.list);
+router.get('/:id', controller.getById);
+router.use(createErrorHandler(INVENTORY_RESPONSE));
 
 module.exports = router;

@@ -1,10 +1,7 @@
-const { z } = require('./validate');
+const { z } = require('zod');
 
-exports.refreshSchema = z
+exports.RefreshSchema = z
   .object({
-    body: z.object({
-      accessToken: z.string().min(10),
-      refreshToken: z.string().min(10),
-    }),
+    refreshToken: z.string().min(10),
   })
   .strict();
