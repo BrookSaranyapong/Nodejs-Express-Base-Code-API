@@ -53,8 +53,10 @@ All responses use the singleton `src/common/utils/response-builder.js`. The enve
 
 ```json
 { "status": { "code": <int>, "message": { "TH": "...", "EN": "..." } },
-  "result": { "data": ... }, "service": "<APP_NAME>" }
+  "result": { "data": ... }, "service": "<SERVICE>" }
 ```
+
+The `service` field is each module's own `SERVICE` constant from its catalog (e.g. `AUTH-SERVICE`), set per request via `res.locals.service` by a one-line middleware in the module router — no per-request string work. Validation schemas strip unknown keys (no `.strict()`), so extra fields are ignored rather than rejected.
 
 Each service owns its **entire** response catalog (bank-style) — there is NO shared/common catalog:
 - `modules/<name>/constants/<name>.response.js` exports `<NAME>_RESPONSE = { SUCCESS: {...}, ERROR: {...} }`. `ERROR` includes the service's own `VALIDATION_ERROR` and `INTERNAL_ERROR` as well as domain errors. Each entry is `{ HTTP, CODE, MESSAGE_TH, MESSAGE_EN }`, `CODE` prefixed per service (auth `11xxx`, products `12xxx`, orders `13xxx`, inventory `14xxx`).
@@ -75,9 +77,11 @@ Different modules intentionally use different databases to demonstrate swappable
 | `orders` | MySQL | Sequelize | `configs/mysql.js` (`syncMySQL()`) |
 | `products` | MongoDB | Mongoose | `configs/mongo.js` (`connectMongo()`) |
 
-Each module selects its repository at its composition root via a per-module env var read from `configs/drivers.js` (`AUTH_DRIVER`, `PRODUCTS_DRIVER`, `ORDERS_DRIVER`, `INVENTORY_DRIVER`). `auth` has `sqlite` | `mock` (the mock seeds two demo users — `user@example.com`/`password123`, `admin@example.com`/`admin123` — with real Argon hashes, so login works with no DB). Real Sequelize adapters are named `*.sequelize.repository.js`. Every module ships two (or more) interchangeable repository implementations with the **same method contract**:
-- a real adapter under `repositories/<driver>/` (e.g. `sequelize/`, `mongo/`) that owns its own model/schema, and
-- a `*.memory.repository.js` **mock** that holds no connection and seeds JSON fixtures in its constructor (for tests / DB-less dev). Set the driver to `mock`.
+Each module selects its repository at its composition root via a per-module env var read from `configs/drivers.js` (`AUTH_DRIVER`, `TOKEN_DRIVER`, `PRODUCTS_DRIVER`, `ORDERS_DRIVER`, `INVENTORY_DRIVER`). Every module ships interchangeable repository implementations (flat under `repositories/`, named `*.<driver>.repository.js`) with the **same method contract**:
+- real adapters: `*.sequelize.repository.js` / `*.mongo.repository.js` (each owns its model/schema), and
+- a `*.memory.repository.js` **mock** that holds no connection and seeds JSON fixtures (for tests / DB-less dev). Set the driver to `mock`.
+
+`auth` splits its data into two independently-chosen stores: a **user store** (`AUTH_DRIVER` = `sqlite` | `mock`; the mock seeds `user@example.com`/`password123` and `admin@example.com`/`admin123` with real Argon hashes so login works with no DB) and a **refresh-token store** (`TOKEN_DRIVER` = `sqlite` | `mock` | `redis`). The Redis adapter (`configs/redis.js`, env `REDIS_URL`) stores each token with a TTL derived from the refresh JWT's `exp`. Refresh tokens carry a unique `jti` so each issuance is distinct and rotation works. The refresh-token store keeps `userId` as a plain column (no FK to users), so the two stores stay independent.
 
 **Adapter rule:** every repository normalizes its output to a plain, store-agnostic shape (e.g. Mongo's `_id` → `id`) so the service never sees DB-specific fields. Composition roots use **lazy `require`** inside the driver map so an unused driver's dependency/connection is never loaded (run entirely on `mock` with no DB installed).
 

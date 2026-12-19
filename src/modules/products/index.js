@@ -19,6 +19,10 @@ const repo = buildRepo();
 const controller = new ProductController(new ProductService(repo));
 
 const router = Router();
+router.use((req, res, next) => {
+  res.locals.service = PRODUCT_RESPONSE.SERVICE;
+  next();
+});
 router.post('/', validate({ body: CreateProductSchema }, PRODUCT_RESPONSE), controller.create);
 router.get('/', controller.list);
 router.get('/:id', controller.getById);

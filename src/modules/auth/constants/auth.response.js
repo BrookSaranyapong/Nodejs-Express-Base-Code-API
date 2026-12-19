@@ -1,6 +1,7 @@
 const { HttpStatus } = require('../../../common/constants/http-status');
 
 exports.AUTH_RESPONSE = {
+  SERVICE: 'AUTH-SERVICE',
   SUCCESS: {
     LOGIN: { HTTP: HttpStatus.OK, CODE: 11000, MESSAGE_TH: 'เข้าสู่ระบบสำเร็จ', MESSAGE_EN: 'Login successful' },
     REGISTER: { HTTP: HttpStatus.CREATED, CODE: 11001, MESSAGE_TH: 'สมัครสมาชิกสำเร็จ', MESSAGE_EN: 'Registration successful' },

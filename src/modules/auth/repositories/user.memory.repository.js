@@ -15,41 +15,25 @@ const DEMO_USERS = [
   },
 ];
 
-class AuthMemoryRepository {
+class UserMemoryRepository {
   constructor() {
     this.users = DEMO_USERS.map((user) => ({ ...user }));
-    this.refreshTokens = new Map();
     this.seq = this.users.length;
   }
 
-  async findUserByEmail(email) {
-    return this.users.find((item) => item.email === email);
+  async findByEmail(email) {
+    return this.users.find((user) => user.email === email);
   }
 
-  async findUserById(id) {
-    return this.users.find((item) => item.id === Number(id));
+  async findById(id) {
+    return this.users.find((user) => user.id === Number(id));
   }
 
-  async createUser({ email, passwordHash, name }) {
+  async create({ email, passwordHash, name }) {
     const user = { id: ++this.seq, email, passwordHash, name, role: 'user' };
     this.users.push(user);
     return user;
   }
-
-  async saveRefreshToken(token, userId) {
-    this.refreshTokens.set(token, userId);
-  }
-
-  async findRefreshToken(token) {
-    if (!this.refreshTokens.has(token)) {
-      return null;
-    }
-    return { userId: this.refreshTokens.get(token) };
-  }
-
-  async deleteRefreshToken(token) {
-    return this.refreshTokens.delete(token) ? 1 : 0;
-  }
 }
 
-module.exports = AuthMemoryRepository;
+module.exports = UserMemoryRepository;

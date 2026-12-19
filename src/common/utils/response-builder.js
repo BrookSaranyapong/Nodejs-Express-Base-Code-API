@@ -6,14 +6,10 @@ class ResponseBuilder {
   }
 
   serviceName(res) {
-    const base = res.req.baseUrl;
-    if (!base) {
-      return this.appName.toUpperCase();
+    if (res.locals.service) {
+      return res.locals.service;
     }
-    if (base.startsWith('/')) {
-      return base.slice(1).toUpperCase();
-    }
-    return base.toUpperCase();
+    return this.appName;
   }
 
   ResponseSuccess(res, message) {

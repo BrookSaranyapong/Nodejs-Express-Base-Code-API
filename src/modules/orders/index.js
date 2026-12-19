@@ -19,6 +19,10 @@ const repo = buildRepo();
 const controller = new OrderController(new OrderService(repo));
 
 const router = Router();
+router.use((req, res, next) => {
+  res.locals.service = ORDER_RESPONSE.SERVICE;
+  next();
+});
 router.post('/', validate({ body: CreateOrderSchema }, ORDER_RESPONSE), controller.create);
 router.get('/', controller.list);
 router.get('/:id', controller.getById);

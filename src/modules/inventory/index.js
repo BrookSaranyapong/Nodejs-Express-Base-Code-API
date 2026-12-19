@@ -19,6 +19,10 @@ const repo = buildRepo();
 const controller = new InventoryController(new InventoryService(repo));
 
 const router = Router();
+router.use((req, res, next) => {
+  res.locals.service = INVENTORY_RESPONSE.SERVICE;
+  next();
+});
 router.post('/', validate({ body: CreateInventorySchema }, INVENTORY_RESPONSE), controller.create);
 router.get('/', controller.list);
 router.get('/:id', controller.getById);

@@ -1,6 +1,7 @@
 const { HttpStatus } = require('../../../common/constants/http-status');
 
 exports.ORDER_RESPONSE = {
+  SERVICE: 'ORDERS-SERVICE',
   SUCCESS: {
     CREATED: { HTTP: HttpStatus.CREATED, CODE: 13001, MESSAGE_TH: 'สร้างคำสั่งซื้อสำเร็จ', MESSAGE_EN: 'Order created' },
     OK: { HTTP: HttpStatus.OK, CODE: 13000, MESSAGE_TH: 'สำเร็จ', MESSAGE_EN: 'Success' },

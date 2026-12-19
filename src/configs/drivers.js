@@ -6,4 +6,5 @@ module.exports = {
   ORDERS_DRIVER: env('ORDERS_DRIVER', 'mock'),
   INVENTORY_DRIVER: env('INVENTORY_DRIVER', 'sqlite'),
   AUTH_DRIVER: env('AUTH_DRIVER', 'sqlite'),
+  TOKEN_DRIVER: env('TOKEN_DRIVER', 'sqlite'),
 };

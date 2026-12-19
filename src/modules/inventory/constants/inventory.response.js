@@ -1,6 +1,7 @@
 const { HttpStatus } = require('../../../common/constants/http-status');
 
 exports.INVENTORY_RESPONSE = {
+  SERVICE: 'INVENTORY-SERVICE',
   SUCCESS: {
     CREATED: { HTTP: HttpStatus.CREATED, CODE: 14001, MESSAGE_TH: 'เพิ่มสินค้าคงคลังสำเร็จ', MESSAGE_EN: 'Inventory item created' },
     OK: { HTTP: HttpStatus.OK, CODE: 14000, MESSAGE_TH: 'สำเร็จ', MESSAGE_EN: 'Success' },
