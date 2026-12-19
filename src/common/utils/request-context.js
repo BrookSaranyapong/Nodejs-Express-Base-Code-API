@@ -37,4 +37,4 @@ function setUserId(userId) {
   }
 }
 
-module.exports = { als, run, getStore, getRequestId, getUserId, setUserId };
+module.exports = { run, getRequestId, getUserId, setUserId };

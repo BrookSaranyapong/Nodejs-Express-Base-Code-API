@@ -12,16 +12,6 @@ class ResponseBuilder {
     return this.appName;
   }
 
-  ResponseSuccess(res, message) {
-    return res.status(message.HTTP).send({
-      status: {
-        code: message.CODE,
-        message: { TH: message.MESSAGE_TH, EN: message.MESSAGE_EN },
-      },
-      service: this.serviceName(res),
-    });
-  }
-
   ResponseSuccessWithData(res, data, message) {
     return res.status(message.HTTP).send({
       status: {
@@ -29,18 +19,6 @@ class ResponseBuilder {
         message: { TH: message.MESSAGE_TH, EN: message.MESSAGE_EN },
       },
       result: { data },
-      service: this.serviceName(res),
-    });
-  }
-
-  ResponseSuccessWithDataPaginate(res, data, message, pagination = { page: 1, limit: 10 }) {
-    return res.status(message.HTTP).send({
-      status: {
-        code: message.CODE,
-        message: { TH: message.MESSAGE_TH, EN: message.MESSAGE_EN },
-      },
-      result: data,
-      pagination,
       service: this.serviceName(res),
     });
   }
