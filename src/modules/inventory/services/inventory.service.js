@@ -1,5 +1,7 @@
-const ApplicationError = require('../../../common/errors/application-error');
+const { makeErrors } = require('../../../common/errors/make-errors');
 const { INVENTORY_RESPONSE } = require('../constants/inventory.response');
+
+const errs = makeErrors(INVENTORY_RESPONSE);
 
 class InventoryService {
   constructor(repo) {
@@ -17,7 +19,7 @@ class InventoryService {
   async getById(id) {
     const item = await this.repo.findById(id);
     if (!item) {
-      throw new ApplicationError(INVENTORY_RESPONSE.ERROR.NOT_FOUND);
+      throw errs.NOT_FOUND();
     }
     return item;
   }

@@ -1,5 +1,7 @@
-const ApplicationError = require('../../../common/errors/application-error');
+const { makeErrors } = require('../../../common/errors/make-errors');
 const { ORDER_RESPONSE } = require('../constants/order.response');
+
+const errs = makeErrors(ORDER_RESPONSE);
 
 class OrderService {
   constructor(repo) {
@@ -17,7 +19,7 @@ class OrderService {
   async getById(id) {
     const order = await this.repo.findById(id);
     if (!order) {
-      throw new ApplicationError(ORDER_RESPONSE.ERROR.NOT_FOUND);
+      throw errs.NOT_FOUND();
     }
     return order;
   }

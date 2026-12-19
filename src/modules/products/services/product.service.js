@@ -1,5 +1,7 @@
-const ApplicationError = require('../../../common/errors/application-error');
+const { makeErrors } = require('../../../common/errors/make-errors');
 const { PRODUCT_RESPONSE } = require('../constants/product.response');
+
+const errs = makeErrors(PRODUCT_RESPONSE);
 
 class ProductService {
   constructor(repo) {
@@ -17,7 +19,7 @@ class ProductService {
   async getById(id) {
     const product = await this.repo.findById(id);
     if (!product) {
-      throw new ApplicationError(PRODUCT_RESPONSE.ERROR.NOT_FOUND);
+      throw errs.NOT_FOUND();
     }
     return product;
   }

@@ -1,7 +1,9 @@
 const { randomUUID } = require('node:crypto');
-const ApplicationError = require('../../../common/errors/application-error');
+const { makeErrors } = require('../../../common/errors/make-errors');
 const { signAccess, signRefresh, decode } = require('../../../common/utils/jwt');
 const { AUTH_RESPONSE } = require('../constants/auth.response');
+
+const errs = makeErrors(AUTH_RESPONSE);
 
 const toPublicUser = (user) => ({ id: user.id, email: user.email, name: user.name, role: user.role });
 
@@ -14,7 +16,7 @@ class AuthService {
 
   async register({ email, password, name }) {
     if (await this.userRepo.findByEmail(email)) {
-      throw new ApplicationError(AUTH_RESPONSE.ERROR.EMAIL_TAKEN);
+      throw errs.EMAIL_TAKEN();
     }
 
     const passwordHash = await this.hasher.hashPassword(password);
@@ -29,7 +31,7 @@ class AuthService {
       passwordOk = await this.hasher.verifyPassword(password, user.passwordHash);
     }
     if (!passwordOk) {
-      throw new ApplicationError(AUTH_RESPONSE.ERROR.INVALID_CREDENTIALS);
+      throw errs.INVALID_CREDENTIALS();
     }
 
     return { user: toPublicUser(user), ...(await this.#issueTokens(user.id, user.role)) };
@@ -38,12 +40,12 @@ class AuthService {
   async refresh({ refreshToken }) {
     const stored = await this.tokenRepo.find(refreshToken);
     if (!stored) {
-      throw new ApplicationError(AUTH_RESPONSE.ERROR.INVALID_REFRESH_TOKEN);
+      throw errs.INVALID_REFRESH_TOKEN();
     }
 
     const user = await this.userRepo.findById(stored.userId);
     if (!user) {
-      throw new ApplicationError(AUTH_RESPONSE.ERROR.USER_NOT_FOUND);
+      throw errs.USER_NOT_FOUND();
     }
 
     await this.tokenRepo.delete(refreshToken);
@@ -53,7 +55,7 @@ class AuthService {
   async logout({ refreshToken }) {
     const removed = await this.tokenRepo.delete(refreshToken);
     if (!removed) {
-      throw new ApplicationError(AUTH_RESPONSE.ERROR.INVALID_REFRESH_TOKEN);
+      throw errs.INVALID_REFRESH_TOKEN();
     }
 
     return { success: true };
@@ -62,7 +64,7 @@ class AuthService {
   async getUserById(id) {
     const user = await this.userRepo.findById(id);
     if (!user) {
-      throw new ApplicationError(AUTH_RESPONSE.ERROR.USER_NOT_FOUND);
+      throw errs.USER_NOT_FOUND();
     }
 
     return toPublicUser(user);

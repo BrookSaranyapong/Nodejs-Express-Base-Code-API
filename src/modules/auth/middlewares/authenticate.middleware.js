@@ -1,17 +1,19 @@
-const ApplicationError = require('../../../common/errors/application-error');
+const { makeErrors } = require('../../../common/errors/make-errors');
 const { verifyAccess } = require('../../../common/utils/jwt');
 const { setUserId } = require('../../../common/utils/request-context');
 const { AUTH_RESPONSE } = require('../constants/auth.response');
 
+const errs = makeErrors(AUTH_RESPONSE);
+
 module.exports = function authenticate(req, res, next) {
   const header = req.headers.authorization;
   if (!header) {
-    return next(new ApplicationError(AUTH_RESPONSE.ERROR.UNAUTHORIZED));
+    return next(errs.UNAUTHORIZED());
   }
 
   const [scheme, token] = header.split(' ');
   if (!(scheme === 'Bearer' && token)) {
-    return next(new ApplicationError(AUTH_RESPONSE.ERROR.UNAUTHORIZED));
+    return next(errs.UNAUTHORIZED());
   }
 
   try {
@@ -20,6 +22,6 @@ module.exports = function authenticate(req, res, next) {
     setUserId(payload.sub);
     return next();
   } catch {
-    return next(new ApplicationError(AUTH_RESPONSE.ERROR.UNAUTHORIZED));
+    return next(errs.UNAUTHORIZED());
   }
 };
